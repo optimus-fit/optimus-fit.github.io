@@ -1,4 +1,4 @@
-// Optimus — Application JS (v20 durcie, CSP script-src 'self')
+// Optimus — app.js
 (function () {
   'use strict';
 
@@ -13,13 +13,12 @@
   const FIREBASE_DB_ROOT = 'https://applimuscle-default-rtdb.europe-west1.firebasedatabase.app';
   const SYNTHETIC_EMAIL_DOMAIN = 'applimuscle.local';
 
-  // ⬇️ Colle ici ta clé API Web Firebase (Paramètres du projet → Appli Web </>)
-  // (Si laissée vide, tu pourras la saisir directement depuis l'écran de connexion.)
+  // Clé API Web Firebase
   const DEFAULT_FIREBASE_API_KEY = 'AIzaSyCEstQVNv93SdBSkqfNMQmpl0E32CsDixw';
   const DEFAULT_STRIPE_MONETIZATION = {
     indepUrl: 'https://buy.stripe.com/eVq28r4Uy5pf0gD6sE5Vu03',
     coachUrl: 'https://buy.stripe.com/eVq5kD9aO6tj4wTg3e5Vu02',
-    portalUrl: ''
+    portalUrl: 'https://billing.stripe.com/p/login/14A7sL0Eig3T1kH6sE5Vu00'
   };
   const DEFAULT_COACH_MAX_PROGRESS_STUDENTS = 3;
   const COACH_QUOTA_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 50];
@@ -267,7 +266,7 @@
   function getVolumeLevel(setsCount, group) {
     const t = GROUP_THRESHOLDS[group] || DEFAULT_THRESHOLD;
     const target = `${t.parfaitMin}–${t.parfaitMax}`;
-    if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#475569', stroke: '#cbd5e1' };
+    if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#3F3F46', stroke: '#71717A' };
     if (setsCount > t.parfaitMax)  return { cls: 'vol-trop-gros',   label: 'Trop de volume',     target, fill: '#05070a', stroke: '#e4e4e7' };
     if (setsCount >= t.parfaitMin) return { cls: 'vol-parfait',     label: 'Parfait',       target, fill: '#10B981', stroke: '#d1fae5' };
     if (setsCount >= t.bien)       return { cls: 'vol-bien',        label: 'Bien',          target, fill: '#EAB308', stroke: '#fef9c3' };
@@ -278,7 +277,7 @@
   function getAnatomyLevel(setsCount, muscleKey) {
     const m = ANATOMY_MUSCLES[muscleKey] || DEFAULT_THRESHOLD;
     const target = `${m.parfaitMin}–${m.parfaitMax}`;
-    if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#3f4959', stroke: '#94a3b8' };
+    if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#27272A', stroke: '#52525B' };
     if (setsCount > m.parfaitMax)  return { cls: 'vol-trop-gros',   label: 'Trop de volume',     target, fill: '#05070a', stroke: '#f4f4f5' };
     if (setsCount >= m.parfaitMin) return { cls: 'vol-parfait',     label: 'Parfait',       target, fill: '#10B981', stroke: '#a7f3d0' };
     if (setsCount >= m.bien)       return { cls: 'vol-bien',        label: 'Bien',          target, fill: '#EAB308', stroke: '#fef08a' };
@@ -338,7 +337,7 @@
     const safeTheme = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', safeTheme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', safeTheme === 'light' ? '#F1F5F9' : '#0B0F17');
+    if (metaTheme) metaTheme.setAttribute('content', safeTheme === 'light' ? '#F5F5F7' : '#050506');
     try { localStorage.setItem(THEME_STORAGE_KEY, safeTheme); } catch (e) {}
     updateThemeUI(safeTheme);
     if (persist && state && state.settings) {
@@ -1463,7 +1462,7 @@
       exIds.forEach((exId, idx) => {
         const cfg = getExerciseConfigForSession(t, exId);
         const mNote = state.machineSettings && state.machineSettings[exId]
-          ? `<div style="font-size:11px; color:var(--amber-text);">⚙ Réglage machine : ${escapeHTML(state.machineSettings[exId])}</div>`
+          ? `<div style="font-size:11px; color:var(--amber-text);">Réglage : ${escapeHTML(state.machineSettings[exId])}</div>`
           : '';
         const lastStr = formatLastExerciseSummary(t, exId, cfg);
         exRows += `
@@ -1833,6 +1832,7 @@
     }
   }
 
+
   function renderLibraryFilters() {
     const catalog = getFullLibraryCatalog();
     const hasPersonalBrand = catalog.some((m) => m.brand === 'Mes exos');
@@ -1977,7 +1977,7 @@
       div.className = 'builder-ex-item';
       div.innerHTML = `
         <div class="builder-ex-head">
-          <div>
+          <div style="min-width:0;">
             <div style="font-size:13.5px; font-weight:700; color:var(--text-strong);">${idx + 1}. ${escapeHTML(cfg.name)}</div>
             <div class="badges-row" style="margin-top:4px;">
               ${cfg.brand ? `<span class="badge badge-brand">${escapeHTML(cfg.brand)}</span>` : ''}
@@ -2823,7 +2823,7 @@
         totalSets += sets.length;
 
         const mNote = sess.machineSettings && sess.machineSettings[exId]
-          ? `<div class="hist-machine-note">⚙ ${escapeHTML(sess.machineSettings[exId])}</div>`
+          ? `<div class="hist-machine-note">Réglage : ${escapeHTML(sess.machineSettings[exId])}</div>`
           : '';
 
         const chips = sets.map((st, i) => {
@@ -2990,7 +2990,7 @@
         <span class="vol-legend-chip vol-trop-gros">Trop de volume</span>
       </div>
       <div class="vol-legend-note">
-        Volume indirect inclus : <strong>+0,5</strong> Triceps par série de poussée (Pecs / Épaules) · <strong>+0,25</strong> Biceps par série de tirage Dos · <strong>+0,5</strong> Fessiers sur polyarticulaires Jambes (carte anatomique).
+        Ton volume total hebdomadaire est la somme de tes séries directes et indirectes.
       </div>
     `;
     container.appendChild(legendCard);
@@ -3456,10 +3456,10 @@
     for (let g = 0; g <= 4; g++) {
       const val = Math.round((minV + (spanV * g) / 4) * 10) / 10;
       const y = getY(val);
-      const gridStroke = getActiveTheme() === 'light' ? '#CBD5E1' : '#253045';
+      const gridStroke = getActiveTheme() === 'light' ? '#E4E4E7' : '#1F1F23';
       gridSVG += `
         <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridStroke}" stroke-dasharray="3,3" />
-        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11">${val}</text>
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#71717A" font-size="11">${val}</text>
       `;
     }
 
@@ -3471,8 +3471,8 @@
       else ptsC.push(c);
     });
 
-    const lineA = ptsA.length > 1 ? `<polyline fill="none" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${ptsA.join(' ')}" />` : '';
-    const lineB = ptsB.length > 1 ? `<polyline fill="none" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${ptsB.join(' ')}" />` : '';
+    const lineA = ptsA.length > 1 ? `<polyline fill="none" stroke="#22C55E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${ptsA.join(' ')}" />` : '';
+    const lineB = ptsB.length > 1 ? `<polyline fill="none" stroke="#60A5FA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${ptsB.join(' ')}" />` : '';
     const lineC = ptsC.length > 1 ? `<polyline fill="none" stroke="#A78BFA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${ptsC.join(' ')}" />` : '';
 
     let dotsSVG = '', labelsSVG = '';
@@ -3480,12 +3480,12 @@
 
     points.forEach((p, i) => {
       const x = getX(i), y = getY(p.val);
-      const color = p.type === 'A' ? '#10B981' : (p.type === 'B' ? '#38BDF8' : '#A78BFA');
-      const dotStroke = getActiveTheme() === 'light' ? '#FFFFFF' : '#0B0F17';
+      const color = p.type === 'A' ? '#22C55E' : (p.type === 'B' ? '#60A5FA' : '#A78BFA');
+      const dotStroke = getActiveTheme() === 'light' ? '#FFFFFF' : '#050506';
       dotsSVG += `<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="${dotStroke}" stroke-width="2" style="cursor:pointer;" data-pt-idx="${i}" class="svg-pt" />`;
       if (i % stepLabel === 0 || i === points.length - 1) {
         const shortDate = p.date ? `${p.date.slice(8, 10)}/${p.date.slice(5, 7)}` : '';
-        labelsSVG += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="#64748b" font-size="10.5">${shortDate}</text>`;
+        labelsSVG += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="#71717A" font-size="10.5">${shortDate}</text>`;
       }
     });
 
@@ -3948,7 +3948,7 @@
         }
       }
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="QR Code Optimus"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${pathParts.join('')}" fill="#0B0F17"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="QR Code Optimus"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${pathParts.join('')}" fill="#09090B"/></svg>`;
   }
 
   let cachedShareQrUrl = '';
@@ -4005,7 +4005,7 @@
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = '#0B0F17';
+    ctx.fillStyle = '#09090B';
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
         if (matrix[r][c]) {
@@ -4015,11 +4015,11 @@
     }
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#09090B';
     ctx.font = '800 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText('OPTIMUS', W / 2, topPad + qrSize + 36);
 
-    ctx.fillStyle = '#059669';
+    ctx.fillStyle = '#52525B';
     ctx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText(url, W / 2, topPad + qrSize + 68);
 
@@ -4281,7 +4281,7 @@
         </div>
         ${unilatToggle}
         <div>
-          <label class="field-label" style="font-size:10px; color:var(--amber-text); margin-bottom:4px;">⚙ Réglage machine (synchronisé)</label>
+          <label class="field-label" style="font-size:10px; color:var(--amber-text); margin-bottom:4px;">Réglage machine (synchronisé)</label>
           <input type="text" class="machine-input central-machine-inp" data-ex="${safeId}"
             value="${escapeHTML(state.machineSettings[id] || '')}"
             placeholder="Ex : Siège cran 4, cale 2, poulie..." ${readOnly ? 'disabled' : ''} />
@@ -5198,11 +5198,11 @@
         let hasUpgradeOffer = false;
         if (authSession.role === 'member' && indepHref) {
           hasUpgradeOffer = true;
-          btns.push(`<a href="${escapeHTML(indepHref)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1; text-decoration:none; border-color:var(--blue-border); color:var(--blue-text);">Indépendant · 2 sem. offertes (puis 2,99 €/mois) ↗</a>`);
+          btns.push(`<a href="${escapeHTML(indepHref)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1; text-decoration:none; ">Indépendant · 2 sem. offertes (puis 2,99 €/mois) ↗</a>`);
         }
         if ((authSession.role === 'member' || authSession.role === 'independant') && coachHref) {
           hasUpgradeOffer = true;
-          btns.push(`<a href="${escapeHTML(coachHref)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1; text-decoration:none; border-color:var(--amber-border); color:var(--amber-text-soft);">Coach · 2 sem. offertes (puis 9,99 €/mois) ↗</a>`);
+          btns.push(`<a href="${escapeHTML(coachHref)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1; text-decoration:none; ">Coach · 2 sem. offertes (puis 9,99 €/mois) ↗</a>`);
         }
         if ((authSession.role === 'independant' || authSession.role === 'coach') && portalHref) {
           btns.push(`<a href="${escapeHTML(portalHref)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1; text-decoration:none;">Gérer mon abonnement ↗</a>`);
@@ -6181,7 +6181,7 @@
       html += `
         <div class="pricing-card indep">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-            <strong style="font-size:14px; color:var(--blue-text);">Indépendant</strong>
+            <strong style="font-size:14px; color:var(--text-strong);">Indépendant</strong>
             <span class="badge badge-emerald">2 semaines offertes</span>
           </div>
           <div class="pricing-price tabular">2,99 € <small>/ mois après essai</small></div>
@@ -6201,7 +6201,7 @@
       html += `
         <div class="pricing-card coach">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-            <strong style="font-size:14px; color:var(--amber-text);">Coach</strong>
+            <strong style="font-size:14px; color:var(--text-strong);">Coach</strong>
             <span class="badge badge-emerald">2 semaines offertes</span>
           </div>
           <div class="pricing-price tabular">9,99 € <small>/ mois après essai</small></div>
@@ -6920,6 +6920,7 @@
       await enterAppShell();
       touchUserPresence(true, true, 'home');
       showToast(`Bienvenue ${displayName} !`);
+      openOnboardingTutorial(true);
     } catch (err) {
       setAuthMessage(err.message || 'Création impossible.');
     } finally {
@@ -8412,7 +8413,7 @@
 
         const exItemsHTML = tr.items.map((it, idx) => {
           const def = it.exDef || getExerciseAnySource(it.exId) || { name: it.exId, group: 'Autre' };
-          const mLine = it.machine ? `<div style="font-size:10.5px; color:var(--amber-text);">⚙ ${escapeHTML(it.machine)}</div>` : '';
+          const mLine = it.machine ? `<div style="font-size:10.5px; color:var(--text-muted);">Réglage : ${escapeHTML(it.machine)}</div>` : '';
           return `
             <div class="msg-training-ex-item">
               <div class="msg-training-ex-top">
@@ -9490,13 +9491,13 @@
         ? `${st.lastSessionLabel || 'Séance'} (${formatDateFR(st.lastSessionDate)})`
         : 'Aucune séance enregistrée';
 
-      let progBtnLabel = '🔒 Progrès élève : Non';
+      let progBtnLabel = 'Progrès élève : Non';
       let progBtnStyle = 'color:var(--text-muted);';
       if (isAllowed) {
         progBtnLabel = '✓ Progrès élève : Oui';
         progBtnStyle = 'color:var(--emerald-text); border-color:var(--emerald-border);';
       } else if (isQuotaFull) {
-        progBtnLabel = `🔒 Quota plein (${quota.used}/${quota.max})`;
+        progBtnLabel = `Quota plein (${quota.used}/${quota.max})`;
         progBtnStyle = 'color:var(--amber-text); border-color:var(--amber-border); opacity:0.85;';
       }
 
@@ -10390,6 +10391,561 @@
       if (authSession.isOwner) pollOwnerNotifications(true);
     }
   });
+
+
+  // =======================================================================
+  // 11. TUTORIEL D'ACCUEIL INTERACTIF (DIAPORAMA 6 PAGES)
+  // =======================================================================
+  const ONBOARDING_TOTAL_SLIDES = 6;
+  let onboardingIndex = 0;
+  let onboardingFromSignup = false;
+  let onboardingTouchStartX = null;
+
+  function getOnboardingSeenKey(uid) {
+    return `optimus_tutorial_seen_v1_${uid || 'local'}`;
+  }
+
+  function markOnboardingSeen() {
+    const uid = authSession ? authSession.uid : 'local';
+    try { localStorage.setItem(getOnboardingSeenKey(uid), '1'); } catch (e) {}
+  }
+
+  function getOnboardingSlideData(idx) {
+    const isLight = getActiveTheme() === 'light';
+    const gridStroke = isLight ? '#E4E4E7' : '#1F1F23';
+    const dotStroke = isLight ? '#FFFFFF' : '#09090B';
+    const indepHref = buildPersonalizedStripeUrl(monetizationConfigCache.indepUrl);
+    const alreadyHasProgress = canAccessProgress();
+
+    const slides = [
+      {
+        tag: '1. Créer une séance',
+        html: `
+          <div class="onb-slide">
+            <div>
+              <h3 id="onb-title-heading" class="onb-title">Construis ton programme sur-mesure</h3>
+              <p class="onb-desc" style="margin-top:5px;">
+                Sélectionne tes exercices dans une bibliothèque de plus de <strong>500 machines</strong> (Hammer Strength, Panatta, Technogym, Matrix…) ou crée tes propres exercices en quelques secondes.
+              </p>
+            </div>
+
+            <div class="onb-demo-box">
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                <span class="badge" style="background:var(--bg-card-2); border-color:var(--text-soft); color:var(--text-strong);">Hammer Strength</span>
+                <span class="badge" style="background:var(--bg-card-2); border-color:var(--text-soft); color:var(--text-strong);">Panatta</span>
+                <span class="badge badge-neutral">Pectoraux</span>
+                <span class="badge badge-neutral">Grand dorsal</span>
+              </div>
+
+              <div class="onb-demo-row checked">
+                <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                  <span class="onb-chk">✓</span>
+                  <div style="min-width:0;">
+                    <div style="font-size:12.5px; font-weight:700; color:var(--text-strong);">Horizontal Bench Press (Hammer Strength)</div>
+                    <div style="font-size:11px; color:var(--text-muted);">Pecs · 2 × 5–8 reps</div>
+                  </div>
+                </div>
+                <span class="badge badge-emerald">Coché</span>
+              </div>
+
+              <div class="onb-demo-row checked">
+                <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                  <span class="onb-chk">✓</span>
+                  <div style="min-width:0;">
+                    <div style="font-size:12.5px; font-weight:700; color:var(--text-strong);">Incline Press (avec cales)</div>
+                    <div style="font-size:11px; color:var(--text-muted);">Pecs · 2 × 5–8 reps</div>
+                  </div>
+                </div>
+                <span class="badge badge-emerald">Coché</span>
+              </div>
+
+              <div class="onb-demo-row">
+                <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                  <span class="onb-chk empty">✓</span>
+                  <div style="min-width:0;">
+                    <div style="font-size:12.5px; font-weight:600; color:var(--text-soft);">Panatta Super Lat (unilatéral)</div>
+                    <div style="font-size:11px; color:var(--text-dim);">Dos · 2 × 5–8 reps · Reps G / D</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="onb-note">
+              <strong>Astuce :</strong> note tes réglages machine (siège, cales, hauteur de poulie) une seule fois — ils se synchronisent automatiquement sur toutes tes prochaines séances.
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: '2. Saisie en salle',
+        html: `
+          <div class="onb-slide">
+            <div>
+              <h3 id="onb-title-heading" class="onb-title">Note tes charges, reps et RIR en 2 secondes</h3>
+              <p class="onb-desc" style="margin-top:5px;">
+                Retrouve tes performances précédentes directement sous chaque série, pré-remplis ta séance en un clic et valide tes séries au fur et à mesure.
+              </p>
+            </div>
+
+            <div class="onb-demo-box">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="ex-num" style="margin:0;">1</span>
+                  <div>
+                    <div style="font-size:13px; font-weight:700; color:var(--text-strong);">Horizontal Bench Press</div>
+                    <div style="font-size:11px; color:var(--text-muted);">2 × 5–8 reps · Réglage : Siège cran 4, cales</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="background:rgba(34, 197, 94, 0.06); border:1px solid var(--emerald-border); border-radius:8px; padding:8px 9px; display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:11px;">
+                  <span class="tabular" style="color:var(--text-muted);"><strong style="color:var(--text-strong);">Série 1</strong> · Préc. : 85 kg × 7 (RIR 1)</span>
+                  <span class="badge badge-emerald">↑ Monter charge</span>
+                </div>
+                <div class="onb-set-grid">
+                  <div class="onb-cell"><small>Charge</small>87,5</div>
+                  <div class="onb-cell"><small>Reps</small>8</div>
+                  <div class="onb-cell"><small>RIR</small>1</div>
+                  <div class="onb-check-sq">✓</div>
+                </div>
+              </div>
+
+              <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:8px 9px; display:flex; flex-direction:column; gap:6px;">
+                <div style="font-size:11px; color:var(--text-muted);" class="tabular">
+                  <strong style="color:var(--text-strong);">Série 2</strong> · Préc. : 85 kg × 6 (RIR 1)
+                </div>
+                <div class="onb-set-grid">
+                  <div class="onb-cell"><small>Charge</small>87,5</div>
+                  <div class="onb-cell"><small>Reps</small>6</div>
+                  <div class="onb-cell"><small>RIR</small>1</div>
+                  <div class="onb-check-sq off">✓</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="onb-note">
+              Le badge <strong style="color:var(--emerald-text);">↑ Monter charge</strong> apparaît dès que tu atteins le haut de ta fourchette. Le chrono de repos peut aussi démarrer tout seul quand tu coches une série.
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: '3. Séries directes & indirectes',
+        html: `
+          <div class="onb-slide">
+            <div>
+              <h3 id="onb-title-heading" class="onb-title">Directes et indirectes : ton vrai volume</h3>
+              <p class="onb-desc" style="margin-top:5px;">
+                <strong>Ton volume total hebdomadaire est la somme de tes séries directes et indirectes.</strong> Chaque mouvement polyarticulaire crédite automatiquement le muscle principal et les muscles synergistes.
+              </p>
+            </div>
+
+            <div class="onb-demo-box">
+              <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                  <strong style="font-size:13px; color:var(--text-strong);">Horizontal Bench Press</strong>
+                  <span class="badge badge-neutral tabular">2 séries</span>
+                </div>
+                <div class="lib-vol-breakdown tabular">
+                  <div class="lib-vol-row">
+                    <span class="lib-vol-tag direct">Directes (2 sér.)</span>
+                    <span class="lib-vol-vals">+2 Pectoraux</span>
+                  </div>
+                  <div class="lib-vol-row">
+                    <span class="lib-vol-tag indirect">Indirectes (2 sér.)</span>
+                    <span class="lib-vol-vals">+1 Triceps · +1 Delt. antérieurs</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                  <strong style="font-size:13px; color:var(--text-strong);">Panatta Super Lat</strong>
+                  <span class="badge badge-neutral tabular">2 séries</span>
+                </div>
+                <div class="lib-vol-breakdown tabular">
+                  <div class="lib-vol-row">
+                    <span class="lib-vol-tag direct">Directes (2 sér.)</span>
+                    <span class="lib-vol-vals">+2 Grand dorsal</span>
+                  </div>
+                  <div class="lib-vol-row">
+                    <span class="lib-vol-tag indirect">Indirectes (2 sér.)</span>
+                    <span class="lib-vol-vals">+0,5 Biceps · +0,5 Avant-bras · +0,5 Trapèzes</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="onb-note">
+              Sur tes exercices personnalisés, tu règles librement le coefficient principal et autant de volumes indirects que tu veux (0,25 · 0,5 · 0,75…).
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: '4. Progrès · Courbes',
+        html: `
+          <div class="onb-slide">
+            <div>
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:5px;">
+                <span class="badge badge-emerald">Rôle Indépendant</span>
+                <span class="badge badge-neutral">ou suivi Coach</span>
+              </div>
+              <h3 id="onb-title-heading" class="onb-title">Suis tes courbes et tes records (PR)</h3>
+              <p class="onb-desc" style="margin-top:5px;">
+                L'onglet <strong>Progrès</strong> trace automatiquement ton évolution sur chaque machine : <strong>charge max</strong>, <strong>e1RM estimé</strong> et <strong>meilleure série</strong>.
+              </p>
+            </div>
+
+            <div class="onb-demo-box">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span style="font-size:12px; font-weight:700; color:var(--text-strong);">Exemple · Horizontal Bench Press</span>
+                <span class="badge badge-neutral">Charge max</span>
+              </div>
+
+              <div class="stats-grid tabular">
+                <div class="stat-tile" style="padding:8px 6px;">
+                  <small>Record (PR)</small>
+                  <strong style="font-size:14.5px;">92,5 kg</strong>
+                </div>
+                <div class="stat-tile" style="padding:8px 6px;">
+                  <small>Dernier</small>
+                  <strong style="font-size:14.5px;">92,5 kg</strong>
+                </div>
+                <div class="stat-tile" style="padding:8px 6px;">
+                  <small>Progression</small>
+                  <strong style="font-size:14.5px; color:var(--emerald);">+12,5 kg</strong>
+                </div>
+              </div>
+
+              <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:8px 6px 4px;">
+                <svg viewBox="0 0 460 155" style="width:100%; height:auto; display:block;" role="img" aria-label="Exemple de courbe de progression">
+                  <line x1="36" y1="22" x2="444" y2="22" stroke="${gridStroke}" stroke-dasharray="3,3" />
+                  <text x="30" y="26" text-anchor="end" fill="#71717A" font-size="10">95</text>
+                  <line x1="36" y1="54" x2="444" y2="54" stroke="${gridStroke}" stroke-dasharray="3,3" />
+                  <text x="30" y="58" text-anchor="end" fill="#71717A" font-size="10">90</text>
+                  <line x1="36" y1="86" x2="444" y2="86" stroke="${gridStroke}" stroke-dasharray="3,3" />
+                  <text x="30" y="90" text-anchor="end" fill="#71717A" font-size="10">85</text>
+                  <line x1="36" y1="118" x2="444" y2="118" stroke="${gridStroke}" stroke-dasharray="3,3" />
+                  <text x="30" y="122" text-anchor="end" fill="#71717A" font-size="10">80</text>
+
+                  <polyline fill="none" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                    points="52,118 115,102 178,86 241,86 304,70 367,54 430,38" />
+
+                  <circle cx="52"  cy="118" r="4.5" fill="#22C55E" stroke="${dotStroke}" stroke-width="1.8" />
+                  <circle cx="115" cy="102" r="4.5" fill="#22C55E" stroke="${dotStroke}" stroke-width="1.8" />
+                  <circle cx="178" cy="86"  r="4.5" fill="#22C55E" stroke="${dotStroke}" stroke-width="1.8" />
+                  <circle cx="241" cy="86"  r="4.5" fill="#22C55E" stroke="${dotStroke}" stroke-width="1.8" />
+                  <circle cx="304" cy="70"  r="4.5" fill="#22C55E" stroke="${dotStroke}" stroke-width="1.8" />
+                  <circle cx="367" cy="54"  r="4.5" fill="#22C55E" stroke="${dotStroke}" stroke-width="1.8" />
+                  <circle cx="430" cy="38"  r="5.5" fill="#22C55E" stroke="${dotStroke}" stroke-width="2" />
+
+                  <text x="52"  y="142" text-anchor="middle" fill="#71717A" font-size="9.5">02/11</text>
+                  <text x="178" y="142" text-anchor="middle" fill="#71717A" font-size="9.5">16/11</text>
+                  <text x="304" y="142" text-anchor="middle" fill="#71717A" font-size="9.5">01/12</text>
+                  <text x="430" y="142" text-anchor="middle" fill="#71717A" font-size="9.5">18/12</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="onb-note">
+              Surcharge progressive visible en un coup d'œil : plus besoin de fouiller dans tes notes pour savoir si tu progresses vraiment.
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: '5. Volume & Corps 20 zones',
+        html: `
+          <div class="onb-slide">
+            <div>
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:5px;">
+                <span class="badge badge-emerald">Rôle Indépendant</span>
+                <span class="badge badge-neutral">ou suivi Coach</span>
+              </div>
+              <h3 id="onb-title-heading" class="onb-title">Volume hebdo &amp; carte corporelle 20 zones</h3>
+              <p class="onb-desc" style="margin-top:5px;">
+                Repère immédiatement les muscles dans leur zone optimale et ceux qui manquent de volume chaque semaine, avec le détail direct + indirect sur le corps interactif.
+              </p>
+            </div>
+
+            <div class="onb-demo-box">
+              <div class="vol-legend-bar" style="gap:4px;">
+                <span class="vol-legend-chip vol-insuffisant" style="font-size:10px; padding:2px 6px;">Insuffisant</span>
+                <span class="vol-legend-chip vol-pas-assez" style="font-size:10px; padding:2px 6px;">Pas assez</span>
+                <span class="vol-legend-chip vol-bien" style="font-size:10px; padding:2px 6px;">Bien</span>
+                <span class="vol-legend-chip vol-parfait" style="font-size:10px; padding:2px 6px;">Parfait</span>
+                <span class="vol-legend-chip vol-trop-gros" style="font-size:10px; padding:2px 6px;">Trop</span>
+              </div>
+
+              <div class="onb-vol-grid">
+                <div class="stack" style="gap:6px;">
+                  <div class="week-group-pill vol-parfait" style="padding:7px 9px;">
+                    <div class="week-group-top">
+                      <span class="week-group-name" style="font-size:12px;">Pecs</span>
+                      <span class="week-group-count tabular" style="font-size:14px;">12</span>
+                    </div>
+                    <div class="week-group-status" style="font-size:9.5px;"><span>Parfait</span><span class="week-group-target">cible 8–14</span></div>
+                  </div>
+                  <div class="week-group-pill vol-parfait" style="padding:7px 9px;">
+                    <div class="week-group-top">
+                      <span class="week-group-name" style="font-size:12px;">Dos</span>
+                      <span class="week-group-count tabular" style="font-size:14px;">12</span>
+                    </div>
+                    <div class="week-group-status" style="font-size:9.5px;"><span>Parfait</span><span class="week-group-target">cible 10–16</span></div>
+                  </div>
+                  <div class="week-group-pill vol-parfait" style="padding:7px 9px;">
+                    <div class="week-group-top">
+                      <span class="week-group-name" style="font-size:12px;">Triceps</span>
+                      <span class="week-group-count tabular" style="font-size:14px;">9</span>
+                    </div>
+                    <div class="week-group-status" style="font-size:9.5px;"><span>6 dir. + 3 ind.</span><span class="week-group-target">Parfait</span></div>
+                  </div>
+                  <div class="week-group-pill vol-bien" style="padding:7px 9px;">
+                    <div class="week-group-top">
+                      <span class="week-group-name" style="font-size:12px;">Épaules</span>
+                      <span class="week-group-count tabular" style="font-size:14px;">6</span>
+                    </div>
+                    <div class="week-group-status" style="font-size:9.5px;"><span>Bien</span><span class="week-group-target">cible 9–16</span></div>
+                  </div>
+                </div>
+
+                <div class="onb-mini-body">
+                  <svg viewBox="35 12 150 285" style="width:100%; max-width:128px; height:auto; display:block;" role="img" aria-label="Aperçu carte anatomique">
+                    <path d="M110,16 C97,16 90,26 91,41 C92,51 96,57 99,60 L98,74 L122,74 L121,60 C124,57 128,51 129,41 C130,26 123,16 110,16 Z" fill="#94a3b8"/>
+                    <path d="M50,164 L64,167 L54,210 L42,208 Z" fill="#94a3b8"/>
+                    <path d="M170,164 L156,167 L166,210 L178,208 Z" fill="#94a3b8"/>
+                    <path d="M98,66 L74,78 L80,84 L98,80 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M122,66 L146,78 L140,84 L122,80 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M62,80 C50,86 45,98 48,114 L57,112 C56,100 59,90 67,83 Z" fill="#EAB308" stroke="#fef08a" stroke-width="0.9"/>
+                    <path d="M158,80 C170,86 175,98 172,114 L163,112 C164,100 161,90 153,83 Z" fill="#EAB308" stroke="#fef08a" stroke-width="0.9"/>
+                    <path d="M67,83 C59,90 56,100 57,112 L72,111 L75,84 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M153,83 C161,90 164,100 163,112 L148,111 L145,84 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M75,84 L108,86 L108,124 C90,127 74,122 72,110 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M145,84 L112,86 L112,124 C130,127 146,122 148,110 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M49,115 L69,113 L65,164 L49,161 C46,144 46,130 49,115 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M171,115 L151,113 L155,164 L171,161 C174,144 174,130 171,115 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M49,162 L65,165 L58,196 L44,193 Z" fill="#EAB308" stroke="#fef08a" stroke-width="0.9"/>
+                    <path d="M171,162 L155,165 L162,196 L176,193 Z" fill="#EAB308" stroke="#fef08a" stroke-width="0.9"/>
+                    <rect x="94" y="128" width="14" height="16" rx="3" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <rect x="112" y="128" width="14" height="16" rx="3" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <rect x="94" y="147" width="14" height="16" rx="3" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <rect x="112" y="147" width="14" height="16" rx="3" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M94,166 L108,166 L108,202 L97,192 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M126,166 L112,166 L112,202 L123,192 Z" fill="#10B981" stroke="#a7f3d0" stroke-width="0.9"/>
+                    <path d="M76,124 L92,128 L92,192 L80,186 C74,164 74,144 76,124 Z" fill="#F97316" stroke="#fed7aa" stroke-width="0.9"/>
+                    <path d="M144,124 L128,128 L128,192 L140,186 C146,164 146,144 144,124 Z" fill="#F97316" stroke="#fed7aa" stroke-width="0.9"/>
+                    <path d="M84,200 L96,205 L103,286 L80,286 C73,260 73,234 77,215 Z" fill="#EAB308" stroke="#fef08a" stroke-width="0.9"/>
+                    <path d="M136,200 L124,205 L117,286 L140,286 C147,260 147,234 143,215 Z" fill="#EAB308" stroke="#fef08a" stroke-width="0.9"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="onb-note">
+              Dans l'application, touche n'importe quel muscle (Face ou Dos) pour voir ses séries directes, indirectes et sa cible hebdomadaire.
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: '6. Rôle Indépendant',
+        html: `
+          <div class="onb-slide">
+            <div>
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:5px;">
+                <span class="badge badge-emerald">2 semaines gratuites</span>
+                <span class="badge badge-neutral">Sans engagement</span>
+              </div>
+              <h3 id="onb-title-heading" class="onb-title">Ce que rajoute le rôle Indépendant</h3>
+              <p class="onb-desc" style="margin-top:5px;">
+                Tu peux t'entraîner gratuitement en <strong>Membre</strong>, te faire suivre par un <strong>Coach</strong>, ou passer en <strong>Indépendant</strong> pour débloquer toutes les analyses en autonomie.
+              </p>
+            </div>
+
+            <div class="onb-compare-grid">
+              <div class="onb-plan-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <strong style="font-size:13.5px; color:var(--text-strong);">Membre</strong>
+                  <span class="badge badge-neutral">Gratuit</span>
+                </div>
+                <div class="tabular" style="font-size:18px; font-weight:700; color:var(--text-strong);">0 €</div>
+                <ul class="onb-plan-list">
+                  <li><span style="color:var(--text-muted);">✓</span><span>Bibliothèque 500+ machines &amp; séances perso</span></li>
+                  <li><span style="color:var(--text-muted);">✓</span><span>Suivi charges, reps, RIR, réglages &amp; chrono</span></li>
+                  <li><span style="color:var(--text-muted);">✓</span><span>Historique illimité &amp; messagerie privée</span></li>
+                </ul>
+              </div>
+
+              <div class="onb-plan-card highlight">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-size:13.5px; color:var(--text-strong);">Indépendant</strong>
+                  <span class="badge badge-emerald">14 jours offerts</span>
+                </div>
+                <div class="tabular" style="font-size:18px; font-weight:700; color:var(--text-strong);">
+                  2,99 € <span style="font-size:11.5px; font-weight:500; color:var(--text-muted);">/ mois après essai</span>
+                </div>
+                <ul class="onb-plan-list">
+                  <li><span style="color:var(--emerald-text);">✓</span><span>Tout le compte Membre inclus</span></li>
+                  <li><span style="color:var(--emerald-text);">✓</span><span><strong>Courbes de progression</strong> (PR, e1RM, volume)</span></li>
+                  <li><span style="color:var(--emerald-text);">✓</span><span><strong>Volume / semaine</strong> direct + indirect</span></li>
+                  <li><span style="color:var(--emerald-text);">✓</span><span><strong>Carte anatomique</strong> interactive 20 zones</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="onb-note" style="border-color:var(--emerald-border); color:var(--text-soft);">
+              <strong style="color:var(--emerald-text);">2 semaines gratuites :</strong> teste l'onglet Progrès complet pendant 14 jours sans payer, résiliable à tout moment en 1 clic depuis <strong>Réglages → Mon compte</strong>.
+            </div>
+
+            ${indepHref && !alreadyHasProgress ? `
+              <a id="onb-indep-cta" href="${escapeHTML(indepHref)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;">
+                Essayer Indépendant · 2 semaines gratuites ↗
+              </a>
+            ` : (alreadyHasProgress ? `
+              <div style="font-size:12px; color:var(--emerald-text); text-align:center; font-weight:600;">
+                ✓ L'onglet Progrès est déjà actif sur ton compte.
+              </div>
+            ` : '')}
+          </div>
+        `
+      }
+    ];
+
+    return slides[Math.max(0, Math.min(slides.length - 1, idx))];
+  }
+
+  function renderOnboardingSlide() {
+    const bodyEl = document.getElementById('onb-body');
+    const stepEl = document.getElementById('onb-step-pill');
+    const tagEl = document.getElementById('onb-head-tag');
+    const prevBtn = document.getElementById('onb-prev-btn');
+    const nextLbl = document.getElementById('onb-next-label');
+    const nextArrow = document.getElementById('onb-next-arrow');
+    const dotsEl = document.getElementById('onb-dots');
+    if (!bodyEl) return;
+
+    const slide = getOnboardingSlideData(onboardingIndex);
+    if (stepEl) stepEl.textContent = `${onboardingIndex + 1} / ${ONBOARDING_TOTAL_SLIDES}`;
+    if (tagEl) tagEl.textContent = slide.tag;
+    bodyEl.innerHTML = slide.html;
+    bodyEl.scrollTop = 0;
+
+    if (prevBtn) prevBtn.disabled = onboardingIndex <= 0;
+    const isLast = onboardingIndex >= ONBOARDING_TOTAL_SLIDES - 1;
+    if (nextLbl) nextLbl.textContent = isLast ? 'Commencer' : 'Suivant';
+    if (nextArrow) nextArrow.classList.toggle('hidden', isLast);
+
+    if (dotsEl) {
+      let dHtml = '';
+      for (let i = 0; i < ONBOARDING_TOTAL_SLIDES; i++) {
+        dHtml += `<button type="button" class="onb-dot ${i === onboardingIndex ? 'active' : ''}" data-onb-dot="${i}" aria-label="Page ${i + 1}" aria-selected="${i === onboardingIndex ? 'true' : 'false'}"></button>`;
+      }
+      dotsEl.innerHTML = dHtml;
+    }
+  }
+
+  function openOnboardingTutorial(fromSignup = false) {
+    const modal = document.getElementById('onboarding-modal');
+    if (!modal) return;
+    onboardingIndex = 0;
+    onboardingFromSignup = Boolean(fromSignup);
+    renderOnboardingSlide();
+    modal.classList.remove('hidden');
+  }
+
+  function closeOnboardingTutorial(goToBuilderIfEmpty = false) {
+    const modal = document.getElementById('onboarding-modal');
+    if (modal) modal.classList.add('hidden');
+    markOnboardingSeen();
+    if (goToBuilderIfEmpty && onboardingFromSignup && getAvailableSessionTypes().length === 0) {
+      sessionSubTab = 'builder';
+      switchTab('session');
+    }
+    onboardingFromSignup = false;
+  }
+
+  (function bindOnboardingControls() {
+    const modal = document.getElementById('onboarding-modal');
+    const prevBtn = document.getElementById('onb-prev-btn');
+    const nextBtn = document.getElementById('onb-next-btn');
+    const skipBtn = document.getElementById('onb-skip-btn');
+    const dotsEl = document.getElementById('onb-dots');
+    const bodyEl = document.getElementById('onb-body');
+    const settingsBtn = document.getElementById('settings-open-tutorial-btn');
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        if (onboardingIndex > 0) {
+          onboardingIndex -= 1;
+          renderOnboardingSlide();
+        }
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (onboardingIndex < ONBOARDING_TOTAL_SLIDES - 1) {
+          onboardingIndex += 1;
+          renderOnboardingSlide();
+        } else {
+          closeOnboardingTutorial(true);
+        }
+      });
+    }
+    if (skipBtn) {
+      skipBtn.addEventListener('click', () => closeOnboardingTutorial(false));
+    }
+    if (dotsEl) {
+      dotsEl.addEventListener('click', (e) => {
+        const dot = e.target.closest('button[data-onb-dot]');
+        if (!dot) return;
+        const targetIdx = parseInt(dot.dataset.onbDot, 10);
+        if (!isNaN(targetIdx) && targetIdx >= 0 && targetIdx < ONBOARDING_TOTAL_SLIDES) {
+          onboardingIndex = targetIdx;
+          renderOnboardingSlide();
+        }
+      });
+    }
+    if (settingsBtn) {
+      settingsBtn.addEventListener('click', () => openOnboardingTutorial(false));
+    }
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeOnboardingTutorial(false);
+      });
+    }
+    if (bodyEl) {
+      bodyEl.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) onboardingTouchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      bodyEl.addEventListener('touchend', (e) => {
+        if (onboardingTouchStartX === null || !e.changedTouches || e.changedTouches.length === 0) return;
+        const dx = e.changedTouches[0].clientX - onboardingTouchStartX;
+        onboardingTouchStartX = null;
+        if (Math.abs(dx) < 48) return;
+        if (dx < 0 && onboardingIndex < ONBOARDING_TOTAL_SLIDES - 1) {
+          onboardingIndex += 1;
+          renderOnboardingSlide();
+        } else if (dx > 0 && onboardingIndex > 0) {
+          onboardingIndex -= 1;
+          renderOnboardingSlide();
+        }
+      }, { passive: true });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight' && onboardingIndex < ONBOARDING_TOTAL_SLIDES - 1) {
+        onboardingIndex += 1;
+        renderOnboardingSlide();
+      } else if (e.key === 'ArrowLeft' && onboardingIndex > 0) {
+        onboardingIndex -= 1;
+        renderOnboardingSlide();
+      } else if (e.key === 'Escape') {
+        closeOnboardingTutorial(false);
+      }
+    });
+  })();
 
   updateTimerUI();
   if (authSession && getFirebaseApiKey()) {
