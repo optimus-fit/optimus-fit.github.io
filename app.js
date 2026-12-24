@@ -6217,14 +6217,11 @@
         </div>
       `;
     }
-    const selfLogin = (authSession && authSession.email) ? formatDisplayIdentifier(authSession.email) : '';
-    if (selfLogin) {
-      html += `
-        <div style="grid-column:1 / -1; text-align:center; font-size:11.5px; color:var(--text-muted); padding-top:2px;">
-          Sans engagement, résiliable à tout moment · Renseigne ton identifiant Optimus (<span class="code-inline">${escapeHTML(selfLogin)}</span>) lors de l'inscription pour une activation rapide.
-        </div>
-      `;
-    }
+   html += `
+      <div style="grid-column:1 / -1; text-align:center; font-size:11.5px; color:var(--text-muted); padding-top:2px;">
+        Sans engagement, résiliable à tout moment · Activation automatique et instantanée dès validation.
+      </div>
+    `;
     box.innerHTML = html;
   }
 
