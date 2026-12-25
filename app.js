@@ -6944,12 +6944,7 @@
     }
   });
 
-  document.getElementById('auth-offline-btn').addEventListener('click', async () => {
-    saveAuthSession(null);
-    offlineLocalMode = true;
-    managedUser = null;
-    await enterAppShell();
-  });
+ 
 
   document.getElementById('header-home-btn').addEventListener('click', () => switchTab('home'));
 
